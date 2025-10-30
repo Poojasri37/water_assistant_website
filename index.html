@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AquaSentry-Vision — Smart Water Tank Monitoring</title>
+  <meta name="description" content="AquaSentry-Vision: AI + Edge hardware for real-time water tank quality, hygiene and structural monitoring." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💧</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f6fbfc;
+      --card:#ffffff;
+      --accent:#087ea4;
+      --accent-2:#0fb6a4;
+      --muted:#6b7280;
+      --success:#16a34a;
+      --danger:#ef4444;
+      --glass: rgba(255,255,255,0.7);
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial; margin:0; background:linear-gradient(180deg,#f0fcff 0%,var(--bg) 60%); color:#0f172a; -webkit-font-smoothing:antialiased}
+    .container{max-width:1100px;margin:0 auto;padding:28px}
+    header{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;box-shadow:0 6px 18px rgba(11,85,95,0.12)}
+    h1{font-size:28px;margin:0}
+    p.lead{color:var(--muted);margin:6px 0 0}
+    .cta{display:inline-block;background:var(--accent);color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:600;box-shadow:0 6px 18px rgba(8,126,164,0.12)}
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:20px;margin-top:20px}
+    .card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:0 6px 24px rgba(8,30,37,0.06)}
+    .small{font-size:13px;color:var(--muted)}
+    /* feature list */
+    .features{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+    .feature{display:flex;gap:12px;align-items:flex-start}
+    .icon{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,#ebf8ff,#e6fffa);display:flex;align-items:center;justify-content:center;font-size:20px}
+    /* live panel */
+    .live-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+    .stat{flex:1;min-width:120px;background:linear-gradient(180deg,var(--glass),#fff);padding:10px;border-radius:12px;text-align:center}
+    .stat h3{margin:8px 0;font-size:18px}
+    .status-ok{color:var(--success);font-weight:700}
+    .status-warn{color:#f59e0b;font-weight:700}
+    .status-bad{color:var(--danger);font-weight:700}
+    /* gallery */
+    .gallery{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .gallery img{width:100%;height:180px;object-fit:cover;border-radius:10px}
+    /* map */
+    #map{width:100%;height:260px;border-radius:10px;background:linear-gradient(180deg,#e6f7ff,#ffffff);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+    /* team */
+    .team{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+    .member{flex:1;min-width:180px;background:#fff;border-radius:12px;padding:12px;text-align:center}
+    .member img{width:80px;height:80px;border-radius:999px;object-fit:cover}
+    footer{margin-top:28px;padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
+    /* responsive */
+    @media(max-width:920px){.grid{grid-template-columns:1fr}; .gallery img{height:140px} }
+    /* subtle animations */
+    .pulse{animation:pulse 2s infinite}
+    @keyframes pulse{0%{transform:scale(1);box-shadow:0 6px 18px rgba(8,126,164,0.08)}50%{transform:scale(1.01);box-shadow:0 18px 36px rgba(8,126,164,0.12)}100%{transform:scale(1);box-shadow:0 6px 18px rgba(8,126,164,0.08)}}
+    .muted-badge{display:inline-block;padding:6px 8px;border-radius:999px;background:#f1f5f9;color:#334155;font-weight:600;font-size:12px}
+    .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .btn-secondary{background:#fff;border:1px solid #e6f0f2;padding:8px 10px;border-radius:8px;color:#0f172a;text-decoration:none;font-weight:600}
+    .tag{font-size:12px;padding:6px 8px;border-radius:999px;background:#f0fdf4;color:#065f46;font-weight:600}
+    .divider{height:1px;background:#eef2f7;margin:12px 0;border-radius:2px}
+    .note{font-size:13px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">AQ</div>
+        <div>
+          <h1>AquaSentry-Vision</h1>
+          <p class="lead">AI + Edge monitoring for smart water-tank quality, hygiene & structural safety</p>
+        </div>
+      </div>
+      <nav class="meta">
+        <span class="muted-badge">Future-Ready Infrastructure</span>
+        <a class="cta" href="#demo">Live Demo</a>
+      </nav>
+    </header>
+
+    <main class="grid">
+      <!-- left column -->
+      <section>
+        <div class="card">
+          <h2>Smart monitoring where it matters</h2>
+          <p class="small">A portable, solar-ready edge device that fuses visual AI, sensor telemetry and geo-tagged reporting to detect contamination, algae, structural defects and leaks in local water tanks — before health is impacted.</p>
+
+          <div class="divider"></div>
+
+          <div class="features">
+            <div class="feature">
+              <div class="icon">📷</div>
+              <div>
+                <strong>Vision AI</strong><br><span class="small">CNN detects algae, biofilm, rust & cracks from inside/outside tank images.</span>
+              </div>
+            </div>
+            <div class="feature">
+              <div class="icon">💧</div>
+              <div>
+                <strong>Sensor Suite</strong><br><span class="small">pH, turbidity, dissolved oxygen, conductivity — real-time edge analytics.</span>
+              </div>
+            </div>
+            <div class="feature">
+              <div class="icon">📡</div>
+              <div>
+                <strong>Geo + Alerts</strong><br><span class="small">GPS-tagged events, SMS/voice in local language and cloud dashboard.</span>
+              </div>
+            </div>
+            <div class="feature">
+              <div class="icon">🔧</div>
+              <div>
+                <strong>Local-first</strong><br><span class="small">On-device inference, offline store-and-forward, solar-battery support, modular sensors.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- gallery -->
+        <div class="card" style="margin-top:14px">
+          <h3>Tank Visuals (sample)</h3>
+          <div class="gallery" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1565120130299-9f6cbb2b9f23?auto=format&fit=crop&w=800&q=60" alt="clean tank interior">
+            <img src="https://images.unsplash.com/photo-1541890746-1a3f8f5cc5a5?auto=format&fit=crop&w=800&q=60" alt="tank algae">
+            <img src="https://images.unsplash.com/photo-1566374662959-86ae2a0b0f6d?auto=format&fit=crop&w=800&q=60" alt="tank exterior">
+            <img src="https://images.unsplash.com/photo-1578926377070-4f4a7b3b5d90?auto=format&fit=crop&w=800&q=60" alt="crack">
+          </div>
+          <p class="note" style="margin-top:8px">Tip: For production, use camera captures (inside/outside) and annotate images during pilot for improved model accuracy.</p>
+        </div>
+
+        <!-- impact -->
+        <div class="card" style="margin-top:14px">
+          <h3>Impact & Use Cases</h3>
+          <ul style="margin:8px 0 0 18px;color:var(--muted)">
+            <li>Early warning to prevent waterborne disease outbreaks</li>
+            <li>Predictive maintenance for panchayat water systems</li>
+            <li>District-level contamination mapping and planning</li>
+            <li>Adaptable to rooftop, irrigation and industrial tanks</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- right column -->
+      <aside>
+        <div class="card" id="demo">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div class="tag">Prototype</div>
+              <div style="margin-top:8px;font-weight:700">Live Simulation</div>
+            </div>
+            <div class="small">Updated: <span id="timeNow">--:--:--</span></div>
+          </div>
+
+          <div class="live-row" style="margin-top:12px">
+            <div class="stat">
+              <div class="small">pH</div>
+              <h3 id="phVal">7.2</h3>
+              <div id="phStatus" class="status-ok">Normal</div>
+            </div>
+            <div class="stat">
+              <div class="small">Turbidity (NTU)</div>
+              <h3 id="turbVal">3.4</h3>
+              <div id="turbStatus" class="status-ok">Normal</div>
+            </div>
+            <div class="stat">
+              <div class="small">D.O. (mg/L)</div>
+              <h3 id="doVal">6.3</h3>
+              <div id="doStatus" class="status-ok">Normal</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <strong>AI Alert</strong>
+            <div id="alertBox" class="card" style="margin-top:8px;padding:12px;background:#fff7f7;border-radius:10px;display:none">
+              <div style="display:flex;gap:10px;align-items:center">
+                <div style="font-size:20px">🚨</div>
+                <div>
+                  <div id="alertTitle" style="font-weight:700;color:var(--danger)">Contamination Detected</div>
+                  <div id="alertText" class="small">Turbidity spike detected. SMS sent to operator.</div>
+                  <div style="margin-top:8px">
+                    <button class="btn-secondary" onclick="confirmResolve()">Mark Resolved</button>
+                    <button class="btn-secondary" onclick="sendTestSMS()" style="margin-left:8px">Resend Alert</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="okBox" class="card" style="margin-top:8px;padding:12px;background:linear-gradient(90deg,#f0fffb,#ffffff);border-radius:10px">
+              <div style="display:flex;gap:10px;align-items:center">
+                <div style="font-size:20px">💚</div>
+                <div>
+                  <div style="font-weight:700">System Normal</div>
+                  <div class="small">No issues detected in the last 24 hours.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div style="margin-top:8px">
+            <strong>Geo-tagging</strong>
+            <p class="small">Capture and attach location to any alert or inspection image.</p>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="cta" onclick="captureLocation()">Capture Location</button>
+              <button class="btn-secondary" onclick="simulateIssue()">Simulate Issue</button>
+            </div>
+            <div id="geoMsg" class="small" style="margin-top:8px;color:var(--muted)"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h3>Map & Geo Demo</h3>
+          <div id="map">Click "Capture Location" to tag position</div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h3>Team</h3>
+          <div class="team">
+            <div class="member">
+              <img src="https://images.unsplash.com/photo-1545996124-1a9f2d9e9b7a?auto=format&fit=crop&w=200&q=60" alt="Founder">
+              <div style="margin-top:8px;font-weight:700">Poojasri</div>
+              <div class="small">Founder</div>
+              <div class="small" style="margin-top:8px"><a href="#" style="color:var(--accent)">LinkedIn</a></div>
+            </div>
+            <div class="member">
+              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=60" alt="Member">
+              <div style="margin-top:8px;font-weight:700">Hardware Lead</div>
+              <div class="small">Sensor & IoT</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h3>Contact</h3>
+          <p class="small">Founder: <strong>Poojasri</strong></p>
+          <p class="small">Email: <a href="mailto:poojasrinirmalamanickam@youremail.example">poojasrinirmalamanickam@youremail.example</a></p>
+          <p class="note">Replace the placeholder email address above with your real email before publishing.</p>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      © <span id="year"></span> AquaSentry-Vision — Built by Team AquaSentry • Karpagam College of Engineering. Hosted on GitHub Pages.
+    </footer>
+  </div>
+
+  <script>
+    // small helpers for simulation and geotagging
+    const phEl = document.getElementById('phVal'),
+          turbEl = document.getElementById('turbVal'),
+          doEl = document.getElementById('doVal'),
+          phStatus = document.getElementById('phStatus'),
+          turbStatus = document.getElementById('turbStatus'),
+          doStatus = document.getElementById('doStatus'),
+          alertBox = document.getElementById('alertBox'),
+          okBox = document.getElementById('okBox'),
+          alertTitle = document.getElementById('alertTitle'),
+          alertText = document.getElementById('alertText'),
+          timeNow = document.getElementById('timeNow'),
+          geoMsg = document.getElementById('geoMsg'),
+          mapEl = document.getElementById('map');
+
+    // update time
+    function updateTime(){ const d=new Date(); timeNow.textContent = d.toLocaleTimeString(); }
+    setInterval(updateTime,1000); updateTime();
+
+    // simulate readings
+    function rand(min,max){return (Math.random()*(max-min)+min).toFixed(2)}
+    function updateReadings(){
+      // simulate small drift
+      const ph = parseFloat(rand(6.6,8.2));
+      const turb = parseFloat(rand(0.8,6.8));
+      const do_ = parseFloat(rand(4.8,7.8));
+      phEl.textContent = ph;
+      turbEl.textContent = turb;
+      doEl.textContent = do_.toFixed(2);
+
+      // simple threshold logic (edge AI simplified)
+      // pH < 6.5 or turbidity > 5 indicates issue
+      const phOk = ph >= 6.5 && ph <= 8.5;
+      const turbOk = turb <= 5.0;
+      const doOk = do_ >= 4.5;
+
+      phStatus.textContent = phOk ? 'Normal' : 'Alert';
+      phStatus.className = phOk ? 'status-ok' : 'status-warn';
+      turbStatus.textContent = turbOk ? 'Normal' : (turb <= 8 ? 'Warning' : 'Unsafe');
+      turbStatus.className = turbOk ? 'status-ok' : (turb <= 8 ? 'status-warn' : 'status-bad');
+      doStatus.textContent = doOk ? 'Normal' : 'Low';
+      doStatus.className = doOk ? 'status-ok' : 'status-warn';
+
+      // AI decision (here: simple rule; in real system run CNN + anomaly detector)
+      if(!phOk || !turbOk || !doOk){
+        showAlert(`Sensor anomaly detected (pH:${ph}, Turb:${turb}).`, true);
+      } else {
+        hideAlert();
+      }
+    }
+    function showAlert(text, important){
+      alertBox.style.display='block';
+      okBox.style.display='none';
+      alertText.textContent = text + ' SMS sent to operator (demo).';
+      alertTitle.style.color = important ? 'var(--danger)' : '#0f172a';
+    }
+    function hideAlert(){ alertBox.style.display='none'; okBox.style.display='block'; }
+    function confirmResolve(){ hideAlert(); alert('Marked resolved — technician will inspect.'); }
+
+    setInterval(updateReadings, 3500);
+    updateReadings();
+
+    // simulate sending SMS (demo)
+    function sendTestSMS(){ alert('Demo: SMS sent to registered operator phone number.'); }
+
+    // geolocation capture
+    function captureLocation(){
+      if(!navigator.geolocation){ geoMsg.textContent = 'Geolocation is not supported by your browser'; return; }
+      geoMsg.textContent = 'Capturing location…';
+      navigator.geolocation.getCurrentPosition((pos)=>{
+        const lat = pos.coords.latitude.toFixed(6), lon = pos.coords.longitude.toFixed(6);
+        geoMsg.innerHTML = `Location captured: <strong>${lat}, ${lon}</strong>`;
+        // show on pseudo-map
+        mapEl.innerHTML = `<div style="text-align:center"><div style="font-weight:700;color:var(--accent)">${lat}, ${lon}</div><div class="small" style="margin-top:6px">Geo-tag attached to current inspection / alert.</div></div>`;
+      }, (err)=>{
+        geoMsg.textContent = 'Unable to get location: ' + err.message;
+      },{timeout:10000});
+    }
+
+    // simulate user triggering an issue
+    function simulateIssue(){
+      // set turbidity high to trigger alert fast
+      turbEl.textContent = (Math.random()*4 + 6.5).toFixed(2);
+      showAlert('Simulated turbidity spike detected. Please inspect tank interior.', true);
+      mapEl.innerHTML = `<div style="text-align:center;color:var(--danger);font-weight:700">Alert Pin: Simulated location</div>`;
+    }
+
+    // small helper for year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Replace contact email placeholder in code (developer note)
+    // NOTE: before publishing, replace "poojasrinirmalamanickam@youremail.example" with your actual email address.
+  </script>
+</body>
+</html>
